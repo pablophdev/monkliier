@@ -25,31 +25,112 @@ const externalLinkProps = {
 function useScrollReveal() {
   useEffect(() => {
     const elements = Array.from(
-      document.querySelectorAll<HTMLElement>('.reveal'),
+      document.querySelectorAll<HTMLElement>(
+        '.reveal, .reveal-stagger, [data-reveal-trigger]',
+      ),
     )
     const reduceMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches
 
+    const revealChildren = (group: HTMLElement) => {
+      Array.from(group.children).forEach((child) =>
+        child.classList.add('is-visible'),
+      )
+    }
+
     if (reduceMotion || !('IntersectionObserver' in window)) {
-      elements.forEach((element) => element.classList.add('is-visible'))
+      elements.forEach((element) => {
+        element.classList.add('is-visible')
+        if (element.classList.contains('reveal-stagger')) {
+          revealChildren(element)
+        }
+      })
       return
     }
+
+    const timers: number[] = []
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible')
-            observer.unobserve(entry.target)
+          if (!entry.isIntersecting) return
+          const target = entry.target as HTMLElement
+
+          target.classList.add('is-visible')
+          if (target.classList.contains('reveal-stagger')) {
+            Array.from(target.children).forEach((child, index) => {
+              timers.push(
+                window.setTimeout(
+                  () => child.classList.add('is-visible'),
+                  index * 95,
+                ),
+              )
+            })
           }
+          observer.unobserve(target)
         })
       },
-      { threshold: 0.12, rootMargin: '0px 0px -36px 0px' },
+      { threshold: 0.08, rootMargin: '0px 0px -7% 0px' },
     )
 
     elements.forEach((element) => observer.observe(element))
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      timers.forEach((timer) => window.clearTimeout(timer))
+    }
+  }, [])
+}
+
+function useParallax() {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const elements = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-parallax]'),
+    )
+    if (!elements.length) return
+
+    let frame = 0
+
+    const update = () => {
+      frame = 0
+      const vh = window.innerHeight || 1
+
+      elements.forEach((element) => {
+        const rect = element.getBoundingClientRect()
+        if (rect.bottom < -vh * 0.6 || rect.top > vh * 1.6) return
+
+        const currentY = Number(element.dataset.parallaxCurrentY || 0)
+        const baseCenter = rect.top - currentY + rect.height / 2
+        const distance = Math.max(
+          -1.2,
+          Math.min(1.2, (baseCenter - vh / 2) / vh),
+        )
+
+        const speed = Number(element.dataset.parallax) || 0
+        const speedX = Number(element.dataset.parallaxX) || 0
+        const y = -distance * speed * vh
+        const x = -distance * speedX * vh
+
+        element.dataset.parallaxCurrentY = String(y)
+        element.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`
+      })
+    }
+
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+
+    return () => {
+      if (frame) cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
   }, [])
 }
 
@@ -109,7 +190,11 @@ function SectionLabel({
   center?: boolean
 }) {
   return (
-    <p className={`section-label${center ? ' section-label--center' : ''}`}>
+    <p
+      className={`section-label reveal reveal-label${
+        center ? ' section-label--center' : ''
+      }`}
+    >
       <span className="section-label__index">{index}</span>
       <span className="section-label__line" aria-hidden="true" />
       <span>{children}</span>
@@ -214,9 +299,12 @@ function Hero() {
   return (
     <section id="inicio" className="hero" aria-labelledby="hero-title">
       <div className="hero-bg" aria-hidden="true">
-        <span className="hero-bg__glow" />
-        <span className="hero-bg__glow hero-bg__glow--2" />
-        <span className="hero-bg__moon" />
+        <span className="hero-bg__glow" data-parallax="0.14" />
+        <span
+          className="hero-bg__glow hero-bg__glow--2"
+          data-parallax="-0.1"
+        />
+        <span className="hero-bg__moon" data-parallax="0.08" />
         <StarIcon className="hero-bg__star hero-bg__star--1" />
         <StarIcon className="hero-bg__star hero-bg__star--2" />
         <StarIcon className="hero-bg__star hero-bg__star--3" />
@@ -224,7 +312,7 @@ function Hero() {
 
       <div className="container hero-grid">
         <div className="hero-copy">
-          <div className="hero-kicker reveal">
+          <div className="hero-kicker reveal reveal-left">
             <span className="status-pill">
               <span className="status-dot" />
               Streamer chileno
@@ -234,7 +322,7 @@ function Hero() {
 
           <h1
             id="hero-title"
-            className="hero-title reveal reveal-delay-1"
+            className="hero-title reveal reveal-title reveal-delay-1"
             aria-label="Monkliier"
           >
             <span className="hero-title__line" aria-hidden="true">
@@ -257,7 +345,7 @@ function Hero() {
             lado del mundo. Un chileno que se fue a vivir a New York y se hizo streamer gracias a su papá JonGotti un waton, y su madre la Karlita está terrible rica . Bienvenido al show de Monkliier el que se come a la Giraflow y su amante Raelo 33.
           </p>
 
-          <div className="hero-actions reveal reveal-delay-2">
+          <div className="hero-actions reveal reveal-pop reveal-delay-2">
             <a
               className="btn btn--primary"
               href={site.kickUrl}
@@ -287,7 +375,7 @@ function Hero() {
         </div>
 
         <div
-          className="hero-stage reveal reveal-delay-2"
+          className="hero-stage reveal reveal-tilt reveal-delay-2"
           onMouseMove={handleTilt}
           onMouseLeave={resetTilt}
         >
@@ -435,7 +523,10 @@ function About() {
         <div className="about-copy">
           <SectionLabel index="01">Sobre mí</SectionLabel>
 
-          <h2 id="about-title" className="section-title reveal">
+          <h2
+            id="about-title"
+            className="section-title reveal reveal-title"
+          >
             De Chile a EE. UU.,
             <br />
             sin perder
@@ -443,21 +534,21 @@ function About() {
             <span className="text-green">el acento.</span>
           </h2>
 
-          <p className="about-lead reveal reveal-delay-1">
+          <p className="about-lead reveal reveal-left reveal-delay-1">
             Monkliier nació en Chile, pero su show ya no entiende de fronteras.
             Hoy vive en Estados Unidos y desde ahí prende stream para
             convertir cada directo en un punto de encuentro pa que su comunidad lo agarre pal sendo webeo al papelucho ql…
             y varias tallas.
           </p>
 
-          <p className="about-body reveal reveal-delay-2">
+          <p className="about-body reveal reveal-left reveal-delay-2">
             Su casa es <strong>Kick</strong>. Ahí comparte el día a día,
             reacciona, conversa con la comunidad y deja que el caos pase sin
             pedir permiso. Chileno pa&apos; las tallas, estadounidense por
             adopción y streamer por decisión.
           </p>
 
-          <dl className="about-facts reveal reveal-delay-3">
+          <dl className="about-facts reveal-stagger">
             <div className="fact">
               <dt>Origen</dt>
               <dd>
@@ -479,7 +570,7 @@ function About() {
            
           </dl>
 
-          <div className="reveal reveal-delay-3">
+          <div className="reveal reveal-pop reveal-delay-3">
             <a
               className="about-instagram"
               href={site.instagramUrl}
@@ -502,8 +593,8 @@ function About() {
           </div>
         </div>
 
-        <div className="about-visual reveal reveal-delay-2">
-          <figure className="about-photo">
+        <div className="about-visual" data-reveal-trigger>
+          <figure className="about-photo" data-parallax="0.04">
             <img
               src={site.photos.about}
               alt="Monkliier de cuerpo entero con chaqueta negra de Moncler, gorra negra con rojo y una bolsa de compras, mirando hacia un lado."
@@ -518,7 +609,7 @@ function About() {
             </span>
           </figure>
 
-          <blockquote className="about-quote">
+          <blockquote className="about-quote" data-parallax="-0.06">
             <p>
               El acento no se pierde: <em>se exporta.</em>
             </p>
@@ -537,13 +628,16 @@ function Circle() {
         <div className="section-head">
           <div>
             <SectionLabel index="02">El círculo</SectionLabel>
-            <h2 id="circle-title" className="section-title reveal">
+            <h2
+              id="circle-title"
+              className="section-title reveal reveal-title"
+            >
               Los que bancan
               <br />
               <span className="text-green">el show.</span>
             </h2>
           </div>
-          <p className="section-note reveal reveal-delay-1">
+          <p className="section-note reveal reveal-right reveal-delay-1">
             Novia, amante y comunidad. El triángulo amoroso más sano (y
             comentado) de Kick.
           </p>
@@ -551,7 +645,7 @@ function Circle() {
 
         <div className="circle-grid">
           <article
-            className="cast-card cast-card--giraflow reveal"
+            className="cast-card cast-card--giraflow reveal reveal-left"
             aria-labelledby="giraflow-name"
           >
             <img
@@ -607,7 +701,7 @@ function Circle() {
           </article>
 
           <article
-            className="cast-card cast-card--raelo reveal reveal-delay-1"
+            className="cast-card cast-card--raelo reveal reveal-zoom reveal-delay-1"
             aria-labelledby="raelo-name"
           >
             <img
@@ -650,7 +744,7 @@ function Circle() {
           </article>
 
           <article
-            className="cast-card cast-card--community reveal reveal-delay-2"
+            className="cast-card cast-card--community reveal reveal-right reveal-delay-2"
             aria-labelledby="community-title"
           >
             <div className="cast-community__top">
@@ -687,18 +781,24 @@ function FinalCta() {
       className="section final-cta"
       aria-labelledby="cta-title"
     >
-      <span className="final-cta__ghost" aria-hidden="true">
+      <span
+        className="final-cta__ghost"
+        data-parallax="0.09"
+        data-parallax-x="0.05"
+        aria-hidden="true"
+      >
         MONKLIIER
       </span>
 
       <div className="container final-cta__inner">
-        <div className="reveal">
-          <SectionLabel index="03" center>
-            El directo
-          </SectionLabel>
-        </div>
+        <SectionLabel index="03" center>
+          El directo
+        </SectionLabel>
 
-        <h2 id="cta-title" className="final-cta__title reveal reveal-delay-1">
+        <h2
+          id="cta-title"
+          className="final-cta__title reveal reveal-title reveal-delay-1"
+        >
           Prende el stream.
           <br />
           <span>Nos vemos en Kick.</span>
@@ -709,7 +809,7 @@ function FinalCta() {
           El resto lo descubres tú cuando entras.
         </p>
 
-        <div className="final-cta__live reveal reveal-delay-2">
+        <div className="final-cta__live reveal reveal-zoom reveal-delay-2">
           <div className="live-frame">
             <div className="live-frame__bar">
               <span className="live-frame__badge">
@@ -734,7 +834,7 @@ function FinalCta() {
           </div>
         </div>
 
-        <div className="final-cta__actions reveal reveal-delay-3">
+        <div className="final-cta__actions reveal reveal-pop reveal-delay-3">
           <a
             className="btn btn--primary btn--xl"
             href={site.kickUrl}
@@ -746,7 +846,7 @@ function FinalCta() {
           </a>
         </div>
 
-        <ul className="final-cta__pillars reveal reveal-delay-3">
+        <ul className="final-cta__pillars reveal reveal-stagger">
           <li>
             <span>01</span>
             <strong>Tallas sin filtro</strong>
@@ -773,7 +873,7 @@ function Footer() {
     <footer className="footer">
       <div className="container">
         <div className="footer-main">
-          <div className="footer-brand">
+          <div className="footer-brand reveal reveal-left">
             <Brand />
             <p>
               Chileno en EE. UU. Caos en vivo por Kick. Y sí, el acento se
@@ -781,7 +881,10 @@ function Footer() {
             </p>
           </div>
 
-          <nav className="footer-nav" aria-label="Enlaces del pie">
+          <nav
+            className="footer-nav reveal reveal-delay-1"
+            aria-label="Enlaces del pie"
+          >
             <span className="footer-label">Explora</span>
             {site.nav.map((item) => (
               <a key={item.href} href={item.href}>
@@ -790,7 +893,7 @@ function Footer() {
             ))}
           </nav>
 
-          <div className="footer-social">
+          <div className="footer-social reveal reveal-delay-2">
             <span className="footer-label">Encuéntralos</span>
             <a href={site.kickUrl} {...externalLinkProps}>
               Monkliier en Kick
@@ -807,11 +910,15 @@ function Footer() {
           </div>
         </div>
 
-        <div className="footer-word" aria-hidden="true">
+        <div
+          className="footer-word reveal reveal-title reveal-delay-1"
+          data-parallax="0.04"
+          aria-hidden="true"
+        >
           MONKLIIER
         </div>
 
-        <div className="footer-bottom">
+        <div className="footer-bottom reveal reveal-delay-2">
           <span>© 2026 MONKLIIER · Todos los derechos reservados</span>
           <span>Hecho con mucho 🇨🇱 y algo de 🇺🇸</span>
         </div>
@@ -826,6 +933,7 @@ function App() {
   const [progress, setProgress] = useState(0)
 
   useScrollReveal()
+  useParallax()
 
   useEffect(() => {
     let frame = 0
