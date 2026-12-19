@@ -587,25 +587,31 @@ function Circle() {
             className="cast-card cast-card--raelo reveal reveal-delay-1"
             aria-labelledby="raelo-name"
           >
-            <span className="cast-raelo__bg" aria-hidden="true">
-              33
-            </span>
+            <img
+              className="cast-raelo__photo"
+              src={site.raelo.photo}
+              alt="Raelo 33 con gorra roja y sudadera roja de Chicago Bulls, cruzando una calle de Nueva York de noche."
+              width={665}
+              height={873}
+              loading="lazy"
+              decoding="async"
+            />
+            <span className="cast-raelo__shade" aria-hidden="true" />
 
             <div className="cast-raelo__top">
-              <span className="chip chip--outline">Su amante</span>
+              <span className="chip chip--glass">Su amante</span>
               <span className="classified-stamp">Expediente reservado</span>
             </div>
 
-            <div className="cast-raelo__center">
-              <span className="heart-seal" aria-hidden="true">
-                <HeartIcon />
-              </span>
-              <h3 id="raelo-name">
-                Raelo <em>33</em>
-              </h3>
-            </div>
-
-            <div className="cast-raelo__body">
+            <div className="cast-raelo__content">
+              <div className="cast-raelo__title">
+                <span className="heart-seal" aria-hidden="true">
+                  <HeartIcon />
+                </span>
+                <h3 id="raelo-name">
+                  Raelo <em>33</em>
+                </h3>
+              </div>
               <p>
                 y su amante Raelo 33 que se ha cagado a Medio Manhattan vendiendo autos usados en mal estado 33 33 33.
               </p>
@@ -614,7 +620,7 @@ function Circle() {
                   <b>Rol</b> Amante
                 </span>
                 <span>
-                  <b>Foto</b> Clasificada
+                  <b>Foto</b> Oficial
                 </span>
               </div>
             </div>

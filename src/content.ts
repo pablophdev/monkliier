@@ -12,6 +12,10 @@ export const site = {
     photo: '/fotos/giraflow-1.webp',
     photoAlt: '/fotos/giraflow-2.webp',
   },
+  raelo: {
+    name: 'Raelo 33',
+    photo: '/fotos/raelo33.webp',
+  },
   photos: {
     stream: '/fotos/monkliier-stream.webp',
     selfie: '/fotos/monkliier-selfie.webp',
