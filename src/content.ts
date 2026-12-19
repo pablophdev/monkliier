@@ -20,6 +20,7 @@ export const site = {
   photos: {
     stream: '/fotos/monkliier-stream.webp',
     selfie: '/fotos/monkliier-selfie.webp',
+    about: '/fotos/monkliier-moncler.webp',
   },
   nav: [
     { label: 'Inicio', href: '#inicio' },

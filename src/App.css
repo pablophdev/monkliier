@@ -1438,10 +1438,10 @@
 
 .about-photo img {
   width: 100%;
-  aspect-ratio: 1 / 1.02;
+  aspect-ratio: 3 / 4;
   border-radius: 20px;
   object-fit: cover;
-  object-position: 46% 36%;
+  object-position: 50% 18%;
 }
 
 .about-photo__tag {

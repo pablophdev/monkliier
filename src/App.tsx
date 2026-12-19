@@ -505,10 +505,10 @@ function About() {
         <div className="about-visual reveal reveal-delay-2">
           <figure className="about-photo">
             <img
-              src={site.photos.selfie}
-              alt="Monkliier y Giraflow en un auto, con el cielo despejado de fondo."
-              width={594}
-              height={559}
+              src={site.photos.about}
+              alt="Monkliier de cuerpo entero con chaqueta negra de Moncler, gorra negra con rojo y una bolsa de compras, mirando hacia un lado."
+              width={610}
+              height={894}
               loading="lazy"
               decoding="async"
             />
