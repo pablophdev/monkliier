@@ -11,6 +11,7 @@ import {
   ArrowUpRightIcon,
   CloseIcon,
   HeartIcon,
+  InstagramIcon,
   KickIcon,
   MenuIcon,
   StarIcon,
@@ -253,7 +254,7 @@ function Hero() {
 
           <p className="hero-desc reveal reveal-delay-2">
             <strong>Monkliier</strong> desde el otro
-            lado del mundo. Un chileno que se fue a vivir a New York y se hizo streamer gracias a su papá JonGotti un waton, y su madre la Carlita está terrible rica . Bienvenido al show de Monkliier el que se come a la Giraflow y su amante Raelo 33.
+            lado del mundo. Un chileno que se fue a vivir a New York y se hizo streamer gracias a su papá JonGotti un waton, y su madre la Karlita está terrible rica . Bienvenido al show de Monkliier el que se come a la Giraflow y su amante Raelo 33.
           </p>
 
           <div className="hero-actions reveal reveal-delay-2">
@@ -477,6 +478,28 @@ function About() {
             </div>
            
           </dl>
+
+          <div className="reveal reveal-delay-3">
+            <a
+              className="about-instagram"
+              href={site.instagramUrl}
+              aria-label="Seguir a Monkliier en Instagram: @monkliier"
+              {...externalLinkProps}
+            >
+              <span className="about-instagram__icon" aria-hidden="true">
+                <InstagramIcon />
+              </span>
+              <span className="about-instagram__text">
+                <span className="about-instagram__label">
+                  Sígueme en Instagram
+                </span>
+                <strong>@monkliier</strong>
+              </span>
+              <span className="about-instagram__arrow" aria-hidden="true">
+                <ArrowUpRightIcon />
+              </span>
+            </a>
+          </div>
         </div>
 
         <div className="about-visual reveal reveal-delay-2">
@@ -686,6 +709,31 @@ function FinalCta() {
           El resto lo descubres tú cuando entras.
         </p>
 
+        <div className="final-cta__live reveal reveal-delay-2">
+          <div className="live-frame">
+            <div className="live-frame__bar">
+              <span className="live-frame__badge">
+                <span className="live-dot" aria-hidden="true" />
+                En vivo ahora
+              </span>
+              <span className="live-frame__meta">
+                <KickIcon />
+                kick.com/monkliier
+              </span>
+            </div>
+            <div className="live-frame__screen">
+              <iframe
+                src="https://player.kick.com/monkliier?autoplay=true&muted=true"
+                title="Directo en vivo de Monkliier en Kick"
+                loading="lazy"
+                allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            </div>
+          </div>
+        </div>
+
         <div className="final-cta__actions reveal reveal-delay-3">
           <a
             className="btn btn--primary btn--xl"
@@ -746,6 +794,10 @@ function Footer() {
             <span className="footer-label">Encuéntralos</span>
             <a href={site.kickUrl} {...externalLinkProps}>
               Monkliier en Kick
+              <ArrowUpRightIcon />
+            </a>
+            <a href={site.instagramUrl} {...externalLinkProps}>
+              Monkliier en Instagram
               <ArrowUpRightIcon />
             </a>
             <a href={site.giraflow.kickUrl} {...externalLinkProps}>
